@@ -1,49 +1,299 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TradeSlip — Offline Quick-Invoice &amp; Cash Receipt Maker</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0c1220" />
+  <title>TradeSlip</title>
   <style>
-    :root { --bg:#0c1220; --surface:#131d33; --border:#243352; --primary:#60a5fa; --text:#f1f5f9; --muted:#94a3b8; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
-    .wrap { max-width:920px; margin:0 auto; padding:32px 20px 64px; }
-    header { display:flex; align-items:center; gap:12px; margin-bottom:44px; }
-    header img { width:44px; height:44px; border-radius:11px; }
-    .hero { text-align:center; padding:12px 0 36px; }
-    h1 { font-size:clamp(2rem,5vw,3rem); line-height:1.12; margin-bottom:14px; }
-    .lead { max-width:620px; margin:0 auto 28px; color:var(--muted); font-size:1.06rem; }
-    .btn { display:inline-block; padding:13px 22px; border-radius:12px; font-weight:700; text-decoration:none; margin:4px; }
-    .btn-primary { background:var(--primary); color:#0a162e; }
-    .btn-outline { border:1px solid var(--border); color:var(--text); background:var(--surface); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin:34px 0; }
-    .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; }
-    .card h3 { color:var(--primary); margin-bottom:6px; }
-    .price { font-size:1.35rem; font-weight:800; margin:6px 0; }
-    p.muted { color:var(--muted); font-size:0.9rem; }
-    footer { text-align:center; color:var(--muted); font-size:0.85rem; margin-top:42px; }
-    footer a { color:var(--primary); text-decoration:none; }
-  </style>
+    :root {
+      --bg: #0c1220;
+      --surface: #131d33;
+      --border: #243352;
+      --accent: #60a5fa;
+      --accent-dark: #1d4ed8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 16px 16px 56px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 850; font-size: 1.05rem; }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; }
+    .hright { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .langs {
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px; gap: 2px;
+    }
+    .langs button {
+      border: 0; background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px; cursor: pointer; font-family: inherit;
+    }
+    .langs button.active { background: var(--accent); color: #051618; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 15px; border-radius: 11px; font-size: 13px; font-weight: 700;
+      text-decoration: none; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); cursor: pointer; font-family: inherit;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); color: #051618; border-color: transparent; font-weight: 800; }
+    .btn.sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+
+    /* Live Deck Stage (RIGHT ON TOP!) */
+    .deck-top { margin-top: 16px; }
+    .stage {
+      width: 100%; aspect-ratio: 16 / 9; min-height: 360px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-top: 5px solid var(--accent); border-radius: 18px;
+      padding: clamp(18px, 3.6vw, 40px);
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(0,0,0,.42); touch-action: pan-y;
+    }
+    .kicker { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--accent); }
+    .slide-title { font-size: clamp(1.38rem, 3.4vw, 2.35rem); font-weight: 900; margin: 6px 0 0; line-height: 1.18; }
+    .subtitle { color: var(--muted); font-size: clamp(.94rem, 1.8vw, 1.18rem); margin: 8px 0 0; line-height: 1.48; }
+    .cover-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+    .cover-head img { width: clamp(50px, 7vw, 76px); height: clamp(50px, 7vw, 76px); border-radius: 16px; flex-shrink: 0; }
+    .bullets { display: grid; gap: 9px; margin: 14px 0 4px; }
+    .bullet {
+      background: rgba(0,0,0,.22); border-inline-start: 4px solid var(--accent);
+      padding: 11px 14px; border-radius: 11px; font-size: clamp(.88rem, 1.5vw, 1.05rem); line-height: 1.42;
+    }
+    table.cmp { width: 100%; border-collapse: separate; border-spacing: 0 6px; margin-top: 10px; }
+    table.cmp th { background: var(--accent-dark); color: #fff; text-align: start; padding: 9px 12px; font-size: 12.5px; }
+    table.cmp th:nth-child(2), table.cmp th:nth-child(3), table.cmp td:nth-child(2), table.cmp td:nth-child(3) { text-align: center; }
+    table.cmp td { background: rgba(0,0,0,.22); padding: 9px 12px; font-size: clamp(.84rem, 1.35vw, .96rem); }
+    table.cmp td:nth-child(3) { color: var(--accent); font-weight: 800; }
+    .plans-mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; }
+    .plan-mini {
+      background: rgba(0,0,0,.24); border: 1px solid var(--border); border-radius: 13px; padding: 14px 10px; text-align: center;
+    }
+    .plan-mini.best { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .plan-mini .pn { font-size: 11.5px; font-weight: 800; color: var(--accent); }
+    .plan-mini .pp { font-size: 1.2rem; font-weight: 900; margin: 4px 0 2px; direction: ltr; unicode-bidi: isolate; }
+    .plan-mini .pd { font-size: 11px; color: var(--muted); }
+    .cta-box {
+      background: var(--accent-dark); border: 1px solid var(--accent);
+      padding: 11px 14px; border-radius: 12px; text-align: center; font-weight: 700; font-size: .9rem;
+    }
+    .stage-foot { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); padding-top: 10px; }
+    .controls {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 10px; flex-wrap: wrap;
+    }
+    .nav-grp { display: flex; align-items: center; gap: 8px; }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.22); border: 0; padding: 0; cursor: pointer; }
+    .dot.active { width: 22px; background: var(--accent); }
+    .hint { font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 6px; }
+
+    /* Landing sections below live slides */
+    .hero-below { text-align: center; padding: 30px 8px 18px; }
+    .pill {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      border: 1px solid var(--accent); color: var(--accent); font-size: 11.5px; font-weight: 700; margin-bottom: 10px;
+    }
+    .hero-below h1 { font-size: clamp(1.55rem, 4vw, 2.3rem); margin: 0 0 10px; line-height: 1.2; }
+    .hero-below p { max-width: 640px; margin: 0 auto 18px; color: var(--muted); }
+    .sec-title { font-size: 1.2rem; font-weight: 850; margin: 28px 0 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 15px; padding: 16px; }
+    .card h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .88rem; }
+    .price { font-size: 1.4rem; font-weight: 900; margin: 6px 0; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    .best-card { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    ol.how { padding-inline-start: 20px; color: var(--muted); font-size: .92rem; line-height: 1.7; }
+    ol.how strong { color: var(--text); }
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--border); }
+    footer a { color: var(--accent); text-decoration: none; margin: 0 6px; font-weight: 600; }
+    @media (max-width: 680px) {
+      .stage { aspect-ratio: auto; min-height: 440px; }
+      .controls { justify-content: center; }
+    }
+    </style>
 </head>
 <body>
   <div class="wrap">
-    <header><img src="logo.png" alt="TradeSlip logo" /><strong>TradeSlip</strong></header>
-    <section class="hero">
-      <h1>15-second PDF invoices &amp; cash receipts.<br />Works 100% offline.</h1>
-      <p class="lead">Built for plumbers, electricians, cleaners, handymen, and freelancers. Zero cloud lock-in, zero ads, and your past invoices stay yours forever.</p>
-      <a class="btn btn-primary" href="#plans">Download Android APK (v1.0.0)</a>
-      <a class="btn btn-outline" href="deck.html">▶ Live Slides</a>
-      <a class="btn btn-outline" href="deck.pptx" download>⬇ PPTX Deck</a>
-      <a class="btn btn-outline" href="mailto:touat.mustapha001@gmail.com?subject=TradeSlip%20Pro%20License%20Request">Order Pro Key by Email</a>
+    <header>
+      <a class="brand" href="index.html"><img src="logo.png" alt="TradeSlip" /><span>TradeSlip</span></a>
+      <div class="hright">
+        <div class="langs" role="group" aria-label="Language">
+          <button data-lang="ar" class="active">العربية</button>
+          <button data-lang="fr">FR</button>
+          <button data-lang="en">EN</button>
+        </div>
+        <a class="btn primary sm" id="orderTop" href="#">اطلب برو</a>
+      </div>
+    </header>
+
+    <!-- LIVE PRESENTATION FIRST (RIGHT ON TOP) -->
+    <section class="deck-top">
+      <div class="stage" id="stage" aria-live="polite"></div>
+      <div class="controls">
+        <div class="nav-grp">
+          <button class="btn sm" id="prevBtn"></button>
+          <div class="dots" id="dots"></div>
+          <button class="btn sm" id="nextBtn"></button>
+        </div>
+        <div class="nav-grp">
+          <button class="btn sm" id="fsBtn"></button>
+          <a class="btn sm" id="openDeckBtn" href="deck.html"></a>
+          <a class="btn sm primary" id="dlPptx" href="deck.pptx" download></a>
+        </div>
+      </div>
+      <div class="hint" id="slideHint"></div>
     </section>
-    <section class="grid" id="plans">
-      <div class="card"><h3>Monthly</h3><div class="price">400 DZD</div><p class="muted">30-day key</p></div>
-      <div class="card"><h3>Quarterly</h3><div class="price">1,000 DZD</div><p class="muted">90-day key</p></div>
-      <div class="card"><h3>Yearly</h3><div class="price">3,500 DZD</div><p class="muted">365-day key</p></div>
-      <div class="card"><h3>Lifetime</h3><div class="price">7,000 DZD</div><p class="muted">One-time key</p></div>
+
+    <section class="hero-below">
+      <div class="pill" id="heroBadge"></div>
+      <h1 id="heroTitle"></h1>
+      <p id="heroLead"></p>
+      <a class="btn primary" id="orderHero" href="#"></a>
     </section>
-    <footer>TradeSlip &bull; <a href="privacy.html">Privacy Policy</a> &bull; <a href="update.json">update.json</a></footer>
+
+    <h2 class="sec-title" id="featTitle"></h2>
+    <section class="grid" id="featGrid"></section>
+
+    <h2 class="sec-title" id="plansTitle"></h2>
+    <section class="grid" id="plansGrid"></section>
+
+    <div class="card" style="margin-top:16px">
+      <h3 id="howTitle"></h3>
+      <ol class="how" id="howList"></ol>
+    </div>
+
+    <footer>
+      <div style="margin-bottom:8px">
+        <a id="ftAllApps" href="https://touatsliman.github.io/apps/"></a> ·
+        <a id="ftPrivacy" href="privacy.html"></a> ·
+        <a href="update.json">update.json</a>
+      </div>
+      <div id="ftNote"></div>
+    </footer>
   </div>
+  <script>
+  const DATA = {"name": "TradeSlip", "email": "touat.mustapha001@gmail.com", "plans": [{"id": "monthly", "price": "400 DZD", "ar": "شهري", "fr": "Mensuel", "en": "Monthly", "dur_ar": "30 يوماً", "dur_fr": "30 jours", "dur_en": "30 days"}, {"id": "quarterly", "price": "1,000 DZD", "ar": "ربع سنوي", "fr": "Trimestriel", "en": "Quarterly", "dur_ar": "90 يوماً", "dur_fr": "90 jours", "dur_en": "90 days"}, {"id": "yearly", "price": "3,500 DZD", "ar": "سنوي", "fr": "Annuel", "en": "Yearly", "dur_ar": "365 يوماً", "dur_fr": "365 jours", "dur_en": "365 days"}, {"id": "lifetime", "price": "7,000 DZD", "ar": "مدى الحياة", "fr": "À vie", "en": "Lifetime", "dur_ar": "مرة واحدة فقط", "dur_fr": "Paiement unique", "dur_en": "Pay once, forever"}], "headline": {"ar": "فواتير وإيصالات PDF في 15 ثانية — دون إنترنت", "fr": "Factures & reçus PDF en 15s — 100% hors ligne.", "en": "15-second PDF invoices & cash receipts. 100% offline."}, "lead": {"ar": "مصمم للسباكين والكهربائيين والحرفيين والمستقلين. بلا احتجاز بيانات وبلا إعلانات.", "fr": "Conçu pour artisans, plombiers, électriciens et freelances. Vos factures restent à vous.", "en": "Built for tradespeople, cleaners & freelancers. Zero cloud lock-in, zero ads."}, "features": {"ar": [["حسابات مالية دقيقة", "أعداد صحيحة بلا أخطاء الفواصل العشرية."], ["بلا احتجاز للبيانات", "فواتيرك القديمة تبقى قابلة للقراءة والتصدير دائماً."], ["نسخ احتياطي JSON/CSV", "امتلك سجلاتك وصدّرها للمحاسب بضغطة واحدة."], ["عربي / فرنسي / إنجليزي", "يدعم العربية RTL والدينار والعملات العالمية."]], "fr": [["Calculs exacts", "Arithmétique entière sans erreur d'arrondi."], ["Zéro prise en otage", "Vos anciennes factures restent toujours accessibles."], ["Sauvegarde JSON / CSV", "Vos données vous appartiennent pour toujours."], ["AR / FR / EN", "Support natif RTL, DZD, EUR, USD et GBP."]], "en": [["Exact Integer Math", "Zero floating-point rounding bugs on tax & totals."], ["No Data Hostage", "Past invoices stay readable & exportable forever."], ["JSON & CSV Export", "Own your SQLite records and tax summaries."], ["AR / FR / EN (RTL)", "Full Arabic RTL, French & English support."]]}, "slides": {"ar": [{"k": "الحرفيون والمستقلون • v1.0.0", "t": "TradeSlip", "s": "أنشئ فواتير وإيصالات PDF في 15 ثانية — يعمل 100% دون إنترنت.", "b": ["مناسب للسباكين والكهربائيين والحرفيين والمستقلين", "بلا قيود سحابية • بلا إعلانات • عربي / فرنسي / إنجليزي", "نسخ احتياطي JSON محلي — بياناتك ملكك للأبد"]}, {"k": "المشكلة", "t": "لماذا تكلف تطبيقات الفوترة أكثر مما تستحق؟", "b": ["اشتراكات سنوية باهظة (70$–220$+) لمجرد إرسال PDF", "حدود قاسية (2–10 فواتير/شهر) في الخطط الأولى", "تعطل التطبيقات داخل الورشات أو عند ضعف الشبكة", "قفل فواتيرك السابقة عند إيقاف الاشتراك"]}, {"k": "الحل", "t": "فوترة سريعة. بلا احتجاز بيانات.", "b": ["توليد PDF احترافي مع ختم PAID خلال 15 ثانية", "حسابات مالية بالأعداد الصحيحة — دقة 100%", "حفظ لقطة ثابتة للعميل لحماية الفواتير التاريخية", "كل الفواتير القديمة تبقى متاحة دائماً حتى في المجاني"]}, {"k": "مزايا مبنية ومختبرة", "t": "مصنوع للعمل الميداني الحقيقي", "b": ["قائمة عملاء وبنود جاهزة لإضافتها بضغطة واحدة", "ترقيم تلقائي، خصومات، ضريبة TVA وحالة الدفع", "مشاركة فورية عبر واتساب والبريد والطباعة", "تصدير CSV للمحاسب ونسخة احتياطية JSON كاملة"]}, {"k": "الخصوصية والأمان", "t": "سجلات عملك تبقى عندك", "b": ["قاعدة بيانات SQLite محلية 100% بلا خوادم", "بلا أذونات غير ضرورية (INTERNET للتحديث فقط)", "allowBackup=false و usesCleartextTraffic=false", "حماية CSV من حقن الصيغ وحماية مسارات الملفات"]}, {"k": "مجاني مقابل برو", "t": "باقة مجانية عادلة. وبرو يغطي نفسه من أول عمل.", "tbl": [["الميزة", "مجاني", "برو"], ["مسودات وعروض أسعار", "غير محدود", "غير محدود"], ["فواتير نهائية شهرياً", "5 / شهر", "غير محدود"], ["قراءة وتصدير القديم", "دائماً", "دائماً"], ["إزالة التذييل + شعارك", "—", "✓"], ["تصدير CSV للمحاسب", "—", "✓"]]}, {"k": "ابدأ الآن", "t": "أسعار واضحة وبلا اشتراك تلقائي", "pricing": true, "cta": "افتح TradeSlip ← اضغط برو ← إرسال بريد للطلب مع رمز جهازك للحصول على مفتاح TS1."}], "fr": [{"k": "ARTISANS & FREELANCES • v1.0.0", "t": "TradeSlip", "s": "Factures & reçus PDF en 15s — fonctionne 100% hors ligne.", "b": ["Pensé pour plombiers, électriciens, ménage et freelances", "Zéro cloud • Zéro pub • AR / FR / EN (RTL)", "Vos sauvegardes JSON restent à vous pour toujours"]}, {"k": "LE PROBLÈME", "t": "Pourquoi la facturation coûte trop cher", "b": ["Abonnements élevés (70$–220$+/an) pour de simples PDF", "Plafonds de 2 à 10 factures/mois sur les petits plans", "Pannes réseau en sous-sol ou sur chantier", "Anciennes factures bloquées à l'arrêt de l'abonnement"]}, {"k": "LA SOLUTION", "t": "Factures rapides. Zéro prise en otage.", "b": ["PDF A4/Letter propre avec tampon PAID en 15 secondes", "Calculs entiers exacts — zéro bug d'arrondi", "Instantané client figé sur chaque facture validée", "Vos anciennes factures restent toujours lisibles"]}, {"k": "FONCTIONNALITÉS", "t": "Taillé pour le terrain", "b": ["Clients enregistrés & prestations favorites en 1 tap", "Numérotation auto, remises, TVA et statut payé", "Partage instantané WhatsApp, e-mail et impression", "Export CSV comptable & sauvegarde/restauration JSON"]}, {"k": "CONFIDENTIALITÉ", "t": "Vos données vous appartiennent", "b": ["Base SQLite 100% locale — zéro compte serveur", "Permissions minimales (INTERNET pour mises à jour)", "allowBackup=false & usesCleartextTraffic=false", "Protection CSV contre l'injection de formules"]}, {"k": "GRATUIT VS PRO", "t": "Gratuit honnête. Rentabilisé dès 1 mission.", "tbl": [["Fonction", "Gratuit", "Pro"], ["Devis & brouillons", "Illimité", "Illimité"], ["Factures validées / mois", "5 / mois", "Illimité"], ["Lire / exporter l'historique", "Toujours", "Toujours"], ["Logo perso + sans pied de page", "—", "✓"], ["Export CSV fiscal", "—", "✓"]]}, {"k": "COMMENCER", "t": "Formules Pro transparentes", "pricing": true, "cta": "Ouvrez TradeSlip → Pro → Commander par e-mail avec votre code appareil (clé TS1.)."}], "en": [{"k": "SOLO TRADES • v1.0.0", "t": "TradeSlip", "s": "15-second PDF invoices & cash receipts — works 100% offline.", "b": ["Built for plumbers, electricians, cleaners & freelancers", "Zero cloud lock-in • Zero ads • EN / FR / AR (RTL)", "Own your SQLite records & JSON backups forever"]}, {"k": "THE PROBLEM", "t": "Why Invoicing Apps Cost Too Much", "b": ["Steep annual subscriptions ($70–$220+/yr) for simple PDFs", "Harsh 2–10 invoice/month caps on entry tiers", "Apps fail in basements & job sites with weak signal", "Past records locked when you cancel"]}, {"k": "THE SOLUTION", "t": "Fast Invoices. Zero Data Hostage.", "b": ["Crisp A4/Letter PDF invoices & PAID receipts in 15s", "Integer minor-unit math — zero rounding bugs", "Immutable snapshots protect past tax records", "Old invoices ALWAYS stay readable & exportable"]}, {"k": "BUILT & VERIFIED", "t": "Made for Real Field Work", "b": ["Saved Clients + 1-tap reusable Item Presets", "Auto-numbering, discounts, VAT/TVA & Paid toggle", "Instant WhatsApp / Email / Print sharing", "Full JSON backup/restore + formula-safe CSV export"]}, {"k": "PRIVACY & SECURITY", "t": "Your Business Records Stay Yours", "b": ["100% local SQLite DB — zero cloud servers", "Minimal permissions (INTERNET for update checks only)", "allowBackup=false & usesCleartextTraffic=false", "CSV formula & path-traversal protection"]}, {"k": "FREE VS. PRO", "t": "Fair Free Tier. Pays for Itself Fast.", "tbl": [["Feature", "Free", "Pro"], ["Unlimited drafts & estimates", "✓", "✓"], ["Finalized invoices / month", "5 / mo", "Unlimited"], ["Read & export past invoices", "Always", "Always"], ["Custom logo & no footer", "—", "✓"], ["Accountant CSV export", "—", "✓"]]}, {"k": "GET STARTED", "t": "Simple Transparent Pro Plans", "pricing": true, "cta": "Open TradeSlip → Pro → Send Email to Order with your Device Code (TS1. key)."}]}, "ui": {"ar": {"orderBtn": "اطلب مفتاح برو عبر البريد", "downloadPptx": "تحميل PPTX", "fullscreen": "ملء الشاشة", "openDeck": "فتح العرض كاملاً", "back": "← العودة", "prev": "السابق", "next": "التالي", "featuresTitle": "أبرز المزايا", "plansTitle": "الباقات والأسعار الشفافة", "howTitle": "كيف تحصل على النسخة الكاملة (دون اشتراك تلقائي)؟", "howSteps": "<li>افتح التطبيق ← اضغط على <strong>برو</strong> ← اختر الباقة ← اضغط <strong>إرسال بريد للطلب</strong> (يُضاف رمز جهازك تلقائياً).</li><li>نرد عليك بمعلومات الدفع (RIP / بريدي موب).</li><li>بعد التأكيد نرسل لك مفتاح <strong>Ed25519</strong> خاصاً بجهازك — تفعيل فوري دون إنترنت!</li>", "privacy": "سياسة الخصوصية", "updates": "update.json", "fees": "fees_v1.json", "allApps": "كل التطبيقات", "slideHint": "اسحب أو استخدم الأسهم للتنقل بين الشرائح", "offlineBadge": "100% دون إنترنت • بلا إعلانات • بلا حساب", "bestTag": "الأفضل", "emailSub": "طلب ترخيص برو — ", "emailBody": "سلام، أرغب في تفعيل ترخيص برو لتطبيق {name}.\nالباقة: شهري / ربع سنوي / سنوي / مدى الحياة\nرمز الجهاز: (الصقه من التطبيق)\nيرجى إرسال معلومات الدفع RIP / بريدي موب.", "footerNote": "توزيع مباشر وآمن • لا إعلانات • لا خوادم سحابية"}, "fr": {"orderBtn": "Commander une clé Pro", "downloadPptx": "Télécharger PPTX", "fullscreen": "Plein écran", "openDeck": "Ouvrir en grand", "back": "← Retour", "prev": "Précédent", "next": "Suivant", "featuresTitle": "Fonctionnalités clés", "plansTitle": "Tarifs simples et transparents", "howTitle": "Comment activer la version Pro ?", "howSteps": "<li>Ouvrez l'appli → <strong>Pro</strong> → choisissez votre formule → <strong>Commander par e-mail</strong> (votre code appareil est inclus).</li><li>Nous répondons avec les coordonnées RIP / BaridiMob.</li><li>Dès confirmation, vous recevez votre clé <strong>Ed25519</strong> unique — activation 100% hors ligne !</li>", "privacy": "Confidentialité", "updates": "update.json", "fees": "fees_v1.json", "allApps": "Toutes les applis", "slideHint": "Glissez ou utilisez les flèches pour parcourir", "offlineBadge": "100% Hors ligne • Zéro pub • Sans compte", "bestTag": "TOP", "emailSub": "Demande de licence Pro — ", "emailBody": "Bonjour,\nJe souhaite activer la licence Pro pour {name}.\nFormule : Mensuel / Trimestriel / Annuel / À vie\nCode appareil : (collez depuis l'appli)\nMerci d'envoyer vos coordonnées RIP / BaridiMob.", "footerNote": "Distribution directe • Zéro pub • Zéro cloud"}, "en": {"orderBtn": "Order Pro Key by Email", "downloadPptx": "Download PPTX", "fullscreen": "Fullscreen", "openDeck": "Open Full Deck", "back": "← Back", "prev": "Prev", "next": "Next", "featuresTitle": "Key Features", "plansTitle": "Simple Transparent Plans", "howTitle": "How to Activate Pro (No Auto-Renew Traps)", "howSteps": "<li>Open the app → tap <strong>Pro</strong> → pick a plan → tap <strong>Send Email to Order</strong> (your Device Code is included automatically).</li><li>We reply with RIP / BaridiMob payment details.</li><li>Once verified, you receive your unique <strong>Ed25519</strong> offline license key!</li>", "privacy": "Privacy Policy", "updates": "update.json", "fees": "fees_v1.json", "allApps": "All Apps", "slideHint": "Swipe or use arrow keys to browse slides", "offlineBadge": "100% Offline • Zero Ads • No Account", "bestTag": "BEST", "emailSub": "Pro License Request — ", "emailBody": "Hello,\nI would like to order a Pro license for {name}.\nPlan: Monthly / Quarterly / Yearly / Lifetime\nDevice Code: (paste from app)\nPlease reply with RIP / BaridiMob payment details.", "footerNote": "Direct offline APK • Zero ads • Zero cloud"}}};
+  let LANG = localStorage.getItem('siteLang_tradeslip') || 'ar';
+  if (!DATA.ui[LANG]) LANG = 'ar';
+  let IDX = 0;
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function mailHref(lang) {
+    const u = DATA.ui[lang];
+    const sub = u.emailSub + DATA.name;
+    const body = u.emailBody.replace('{name}', DATA.name);
+    return `mailto:${DATA.email}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+  }
+
+  function renderSlide() {
+    const u = DATA.ui[LANG];
+    const slides = DATA.slides[LANG];
+    const s = slides[IDX];
+    let body = '';
+    if (IDX === 0) {
+      body = `<div>
+        <div class="cover-head"><img src="logo.png" alt="" /><div><div class="kicker">${esc(s.k)}</div><div class="slide-title">${esc(s.t)}</div></div></div>
+        <p class="subtitle">${esc(s.s)}</p>
+        <div class="bullets">${s.b.map(x => `<div class="bullet">${esc(x)}</div>`).join('')}</div>
+      </div>`;
+    } else if (s.tbl) {
+      const [head, ...rows] = s.tbl;
+      body = `<div><div class="kicker">${esc(s.k)}</div><div class="slide-title">${esc(s.t)}</div>
+        <table class="cmp"><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    } else if (s.pricing) {
+      body = `<div><div class="kicker">${esc(s.k)}</div><div class="slide-title">${esc(s.t)}</div>
+        <div class="plans-mini">${DATA.plans.map(p => `<div class="plan-mini ${p.id==='lifetime'?'best':''}"><div class="pn">${esc(p[LANG])}</div><div class="pp">${esc(p.price)}</div><div class="pd">${esc(p['dur_'+LANG])}</div></div>`).join('')}</div>
+        <div class="cta-box">${esc(s.cta)}</div></div>`;
+    } else {
+      body = `<div><div class="kicker">${esc(s.k)}</div><div class="slide-title">${esc(s.t)}</div>
+        <div class="bullets">${s.b.map(x => `<div class="bullet">${esc(x)}</div>`).join('')}</div></div>`;
+    }
+    document.getElementById('stage').innerHTML = `${body}
+      <div class="stage-foot"><span>${esc(DATA.name)} • ${esc(u.offlineBadge)}</span><strong style="color:var(--accent);direction:ltr">${IDX + 1} / ${slides.length}</strong></div>`;
+    document.getElementById('dots').innerHTML = slides.map((_, i) =>
+      `<button class="dot ${i===IDX?'active':''}" aria-label="Slide ${i+1}" onclick="go(${i})"></button>`
+    ).join('');
+    document.getElementById('prevBtn').textContent = (LANG === 'ar' ? '→ ' : '← ') + u.prev;
+    document.getElementById('nextBtn').textContent = u.next + (LANG === 'ar' ? ' ←' : ' →');
+    document.getElementById('prevBtn').disabled = IDX === 0;
+    document.getElementById('nextBtn').disabled = IDX === slides.length - 1;
+  }
+
+  function go(i) {
+    const max = DATA.slides[LANG].length - 1;
+    IDX = Math.max(0, Math.min(max, i));
+    renderSlide();
+  }
+
+  function setLang(lang) {
+    LANG = DATA.ui[lang] ? lang : 'ar';
+    localStorage.setItem('siteLang_tradeslip', LANG);
+    document.documentElement.lang = LANG;
+    document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('active', b.dataset.lang === LANG));
+    const u = DATA.ui[LANG];
+    document.getElementById('dlPptx').textContent = '⬇ ' + u.downloadPptx;
+    document.getElementById('fsBtn').textContent = '⛶ ' + u.fullscreen;
+    if (document.getElementById('slideHint')) document.getElementById('slideHint').textContent = u.slideHint;
+    if (document.getElementById('orderTop')) {
+      document.getElementById('orderTop').textContent = u.orderBtn;
+      document.getElementById('orderTop').href = mailHref(LANG);
+    }
+    if (document.getElementById('openDeckBtn')) document.getElementById('openDeckBtn').textContent = '↗ ' + u.openDeck;
+    if (document.getElementById('backBtn')) document.getElementById('backBtn').textContent = u.back;
+    if (document.getElementById('heroBadge')) document.getElementById('heroBadge').textContent = u.offlineBadge;
+    if (document.getElementById('heroTitle')) document.getElementById('heroTitle').textContent = DATA.headline[LANG];
+    if (document.getElementById('heroLead')) document.getElementById('heroLead').textContent = DATA.lead[LANG];
+    if (document.getElementById('orderHero')) {
+      document.getElementById('orderHero').textContent = u.orderBtn;
+      document.getElementById('orderHero').href = mailHref(LANG);
+    }
+    if (document.getElementById('featTitle')) document.getElementById('featTitle').textContent = u.featuresTitle;
+    if (document.getElementById('featGrid')) {
+      document.getElementById('featGrid').innerHTML = DATA.features[LANG].map(([t,d]) => `<div class="card"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
+    }
+    if (document.getElementById('plansTitle')) document.getElementById('plansTitle').textContent = u.plansTitle;
+    if (document.getElementById('plansGrid')) {
+      document.getElementById('plansGrid').innerHTML = DATA.plans.map(p => `<div class="card ${p.id==='lifetime'?'best-card':''}"><h3>${esc(p[LANG])}</h3><div class="price">${esc(p.price)}</div><p>${esc(p['dur_'+LANG])}</p></div>`).join('');
+    }
+    if (document.getElementById('howTitle')) document.getElementById('howTitle').textContent = u.howTitle;
+    if (document.getElementById('howList')) document.getElementById('howList').innerHTML = u.howSteps;
+    if (document.getElementById('ftPrivacy')) document.getElementById('ftPrivacy').textContent = u.privacy;
+    if (document.getElementById('ftAllApps')) document.getElementById('ftAllApps').textContent = u.allApps;
+    if (document.getElementById('ftNote')) document.getElementById('ftNote').textContent = u.footerNote;
+    renderSlide();
+  }
+
+  document.querySelectorAll('.langs button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  document.getElementById('prevBtn').onclick = () => go(IDX - 1);
+  document.getElementById('nextBtn').onclick = () => go(IDX + 1);
+  document.getElementById('fsBtn').onclick = () => {
+    const el = document.getElementById('stage');
+    if (document.fullscreenElement) document.exitFullscreen();
+    else el.requestFullscreen?.();
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') go(LANG === 'ar' ? IDX - 1 : IDX + 1);
+    if (e.key === 'ArrowLeft') go(LANG === 'ar' ? IDX + 1 : IDX - 1);
+  });
+  let tx = 0;
+  const st = document.getElementById('stage');
+  st.addEventListener('touchstart', e => { tx = e.changedTouches[0].screenX; }, {passive:true});
+  st.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].screenX - tx;
+    if (Math.abs(dx) > 45) go((dx < 0) ^ (LANG === 'ar') ? IDX + 1 : IDX - 1);
+  }, {passive:true});
+  setLang(LANG);
+    </script>
 </body>
 </html>
