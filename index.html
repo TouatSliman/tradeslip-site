@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradeSlip — Offline Quick-Invoice &amp; Cash Receipt Maker</title>
+  <style>
+    :root { --bg:#0c1220; --surface:#131d33; --border:#243352; --primary:#60a5fa; --text:#f1f5f9; --muted:#94a3b8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    .wrap { max-width:920px; margin:0 auto; padding:32px 20px 64px; }
+    header { display:flex; align-items:center; gap:12px; margin-bottom:44px; }
+    header img { width:44px; height:44px; border-radius:11px; }
+    .hero { text-align:center; padding:12px 0 36px; }
+    h1 { font-size:clamp(2rem,5vw,3rem); line-height:1.12; margin-bottom:14px; }
+    .lead { max-width:620px; margin:0 auto 28px; color:var(--muted); font-size:1.06rem; }
+    .btn { display:inline-block; padding:13px 22px; border-radius:12px; font-weight:700; text-decoration:none; margin:4px; }
+    .btn-primary { background:var(--primary); color:#0a162e; }
+    .btn-outline { border:1px solid var(--border); color:var(--text); background:var(--surface); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin:34px 0; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; }
+    .card h3 { color:var(--primary); margin-bottom:6px; }
+    .price { font-size:1.35rem; font-weight:800; margin:6px 0; }
+    p.muted { color:var(--muted); font-size:0.9rem; }
+    footer { text-align:center; color:var(--muted); font-size:0.85rem; margin-top:42px; }
+    footer a { color:var(--primary); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><img src="logo.png" alt="TradeSlip logo" /><strong>TradeSlip</strong></header>
+    <section class="hero">
+      <h1>15-second PDF invoices &amp; cash receipts.<br />Works 100% offline.</h1>
+      <p class="lead">Built for plumbers, electricians, cleaners, handymen, and freelancers. Zero cloud lock-in, zero ads, and your past invoices stay yours forever.</p>
+      <a class="btn btn-primary" href="#plans">Download Android APK (v1.0.0)</a>
+      <a class="btn btn-outline" href="mailto:touat.mustapha001@gmail.com?subject=TradeSlip%20Pro%20License%20Request">Order Pro Key by Email</a>
+    </section>
+    <section class="grid" id="plans">
+      <div class="card"><h3>Monthly</h3><div class="price">400 DZD</div><p class="muted">30-day key</p></div>
+      <div class="card"><h3>Quarterly</h3><div class="price">1,000 DZD</div><p class="muted">90-day key</p></div>
+      <div class="card"><h3>Yearly</h3><div class="price">3,500 DZD</div><p class="muted">365-day key</p></div>
+      <div class="card"><h3>Lifetime</h3><div class="price">7,000 DZD</div><p class="muted">One-time key</p></div>
+    </section>
+    <footer>TradeSlip &bull; <a href="privacy.html">Privacy Policy</a> &bull; <a href="update.json">update.json</a></footer>
+  </div>
+</body>
+</html>
