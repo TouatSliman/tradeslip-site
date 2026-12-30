@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>TradeSlip — Interactive Slide Deck (PPTX)</title>
+  <style>
+    :root {
+      --bg: #0C1220;
+      --surface: #131D33;
+      --accent: #60A5FA;
+      --accent-dark: #1D4ED8;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg); color: var(--text); display: flex; flex-direction: column;
+    }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 18px; border-bottom: 1px solid rgba(255,255,255,.08); flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 800; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid rgba(255,255,255,.16); background: var(--surface); color: var(--text);
+      padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn.primary { background: var(--accent); color: #051618; border-color: transparent; font-weight: 800; }
+    main {
+      flex: 1; display: grid; place-items: center; padding: 18px;
+    }
+    .stage {
+      width: min(980px, 100%);
+      aspect-ratio: 16 / 9;
+      min-height: 390px;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,.12);
+      border-top: 6px solid var(--accent);
+      border-radius: 20px;
+      padding: clamp(20px, 4vw, 48px);
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 24px 60px rgba(0,0,0,.45);
+      position: relative;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+    .kicker { font-size: 12px; font-weight: 800; letter-spacing: .1em; color: var(--accent); text-transform: uppercase; }
+    .slide-title { font-size: clamp(1.55rem, 4vw, 2.75rem); font-weight: 900; margin: 10px 0 0; line-height: 1.12; letter-spacing: -.02em; }
+    .subtitle { color: var(--muted); font-size: clamp(.98rem, 2vw, 1.25rem); margin-top: 10px; max-width: 720px; line-height: 1.45; }
+    .cover-head { display: flex; align-items: center; gap: 18px; margin-bottom: 12px; }
+    .cover-head img { width: clamp(54px, 8vw, 84px); height: clamp(54px, 8vw, 84px); border-radius: 20px; }
+    .bullets { display: grid; gap: 11px; margin: 18px 0 6px; }
+    .bullet {
+      background: rgba(0,0,0,.22); border-left: 4px solid var(--accent);
+      padding: 13px 16px; border-radius: 12px; font-size: clamp(.92rem, 1.6vw, 1.12rem); line-height: 1.4;
+    }
+    table { width: 100%; border-collapse: separate; border-spacing: 0 7px; margin-top: 12px; }
+    th { background: var(--accent-dark); color: #fff; text-align: left; padding: 11px 14px; font-size: 13px; }
+    th:first-child { border-radius: 10px 0 0 10px; } th:last-child { border-radius: 0 10px 10px 0; text-align: center; }
+    td { background: rgba(0,0,0,.22); padding: 11px 14px; font-size: clamp(.86rem, 1.4vw, 1rem); }
+    td:first-child { border-radius: 10px 0 0 10px; } td:last-child { border-radius: 0 10px 10px 0; text-align: center; color: var(--accent); font-weight: 800; }
+    td:nth-child(2), th:nth-child(2) { text-align: center; }
+    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+    .plan {
+      background: rgba(0,0,0,.24); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 14px; padding: 18px 12px; text-align: center;
+    }
+    .plan.best { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .plan .pn { font-size: 12px; font-weight: 800; color: var(--accent); text-transform: uppercase; }
+    .plan .pp { font-size: 1.4rem; font-weight: 900; margin: 6px 0 2px; }
+    .plan .pd { font-size: 12px; color: var(--muted); }
+    .cta {
+      background: var(--accent-dark); border: 1px solid var(--accent);
+      padding: 14px 18px; border-radius: 14px; text-align: center; font-weight: 700; font-size: .95rem;
+    }
+    .stage-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--muted); padding-top: 12px;
+    }
+    .controls {
+      display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px 16px 24px; flex-wrap: wrap;
+    }
+    .dots { display: flex; gap: 7px; }
+    .dot { width: 9px; height: 9px; border-radius: 99px; background: rgba(255,255,255,.22); border: 0; padding: 0; cursor: pointer; }
+    .dot.active { width: 24px; background: var(--accent); }
+    @media (max-width: 680px) {
+      .stage { aspect-ratio: auto; min-height: 470px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html"><img src="logo.png" alt="" /><span>TradeSlip</span></a>
+    <div class="actions">
+      <a class="btn" href="index.html">← Back</a>
+      <a class="btn" href="deck.pptx" download>⬇ Download .pptx</a>
+      <a class="btn primary" href="mailto:touat.mustapha001@gmail.com?subject=TradeSlip%20Pro%20License">Order Pro</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="stage" id="stage" aria-live="polite"></div>
+  </main>
+
+  <div class="controls">
+    <button class="btn" id="prevBtn">← Prev</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="nextBtn">Next →</button>
+    <button class="btn" id="fsBtn" title="Fullscreen">⛶</button>
+  </div>
+
+  <script>
+    const DECK = {"name": "TradeSlip", "tagline": "Offline Quick-Invoice & Cash Receipt Maker", "email": "touat.mustapha001@gmail.com", "plans": [["Monthly", "400 DZD", "30-day offline key"], ["Quarterly", "1,000 DZD", "90-day offline key"], ["Yearly", "3,500 DZD", "365-day offline key"], ["Lifetime", "7,000 DZD", "Pay once, forever"]], "slides": [{"kicker": "SOLO TRADES & FREELANCERS  •  v1.0.0", "title": "TradeSlip", "subtitle": "15-second PDF invoices & cash receipts — works 100% offline.", "bullets": ["Built for plumbers, electricians, cleaners, handymen & freelancers", "Zero cloud lock-in • Zero ads • EN / FR / AR (RTL)", "Own your SQLite records & JSON backups forever"], "notes": "Create professional invoices in basements or job sites with zero signal."}, {"kicker": "THE PROBLEM", "title": "Why Invoicing Apps Cost Too Much", "bullets": ["Steep annual subscriptions ($70–$220+/yr) for simple PDFs", "Harsh 2–10 invoice/month caps on entry tiers", "Apps fail in basements & job sites with weak cell signal", "Past client & invoice records locked when you stop paying"], "notes": "Directly addresses recurring complaints against Invoice Simple, Invoice2go & Joist."}, {"kicker": "THE SOLUTION", "title": "Fast Invoices. Zero Data Hostage.", "bullets": ["Generate crisp A4/Letter PDF invoices & PAID receipts in 15 seconds", "Integer minor-unit math — zero floating-point rounding bugs", "Immutable client/business snapshots protect past tax records", "Past invoices ALWAYS stay readable & exportable, even on Free"], "notes": "Anti-data-hostage guarantee built straight into the database architecture."}, {"kicker": "BUILT & VERIFIED FEATURES", "title": "Made for Real Field Work", "bullets": ["Saved Clients + 1-tap reusable labor/material Item Presets", "Auto-numbering, discounts, VAT/TVA/GST tax & Paid status toggle", "Instant WhatsApp / Email / Print sharing via Android Share Sheet", "Full JSON backup/restore + formula-safe CSV tax summary export"], "notes": "Supports DZD, USD, EUR, GBP and custom currencies."}, {"kicker": "PRIVACY & SECURITY", "title": "Your Business Records Stay Yours", "bullets": ["100% local SQLite database — zero cloud accounts or servers", "Zero unnecessary permissions (only INTERNET for update checks)", "allowBackup=false & usesCleartextTraffic=false", "Formula-safe CSV & path-traversal-proof file storage"], "notes": "Security hardened from Day 1."}, {"kicker": "FREE VS. PRO", "title": "Fair Free Tier. Built to Pay for Itself.", "table": [["Feature", "Free", "Pro"], ["Unlimited drafts & estimates", "✓", "✓"], ["Finalized PDF invoices / month", "5 / mo", "Unlimited"], ["Read & export past invoices", "Always", "Always"], ["Remove tiny footer + custom logo", "—", "✓"], ["Accountant CSV tax export", "—", "✓"]], "notes": "One single job pays for an entire year of TradeSlip Pro."}, {"kicker": "GET STARTED TODAY", "title": "Simple Transparent Pro Plans", "pricing": true, "cta": "Open TradeSlip → tap Pro → Send Email to Order with your Device Code for a personal TS1. key.", "notes": "Direct email / RIP activation — zero auto-renewal traps."}]};
+    let idx = 0;
+    const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    function render() {
+      const s = DECK.slides[idx];
+      let body = '';
+      if (idx === 0) {
+        body = `<div>
+          <div class="cover-head"><img src="logo.png" alt="" /><div><div class="kicker">${esc(s.kicker)}</div><h1 class="slide-title">${esc(s.title)}</h1></div></div>
+          <p class="subtitle">${esc(s.subtitle)}</p>
+          <div class="bullets">${s.bullets.map(b => `<div class="bullet">${esc(b)}</div>`).join('')}</div>
+        </div>`;
+      } else if (s.table) {
+        const [head, ...rows] = s.table;
+        body = `<div><div class="kicker">${esc(s.kicker)}</div><h2 class="slide-title">${esc(s.title)}</h2>
+          <table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+          <tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      } else if (s.pricing) {
+        body = `<div><div class="kicker">${esc(s.kicker)}</div><h2 class="slide-title">${esc(s.title)}</h2>
+          <div class="plans">${DECK.plans.map(([n,p,d]) => `<div class="plan ${n==='Lifetime'?'best':''}"><div class="pn">${esc(n)}</div><div class="pp">${esc(p)}</div><div class="pd">${esc(d)}</div></div>`).join('')}</div>
+          <div class="cta">${esc(s.cta)}</div></div>`;
+      } else {
+        body = `<div><div class="kicker">${esc(s.kicker)}</div><h2 class="slide-title">${esc(s.title)}</h2>
+          <div class="bullets">${s.bullets.map(b => `<div class="bullet">${esc(b)}</div>`).join('')}</div></div>`;
+      }
+
+      document.getElementById('stage').innerHTML = `${body}
+        <div class="stage-foot"><span>${esc(DECK.name)} • Offline • Zero Ads</span><strong style="color:var(--accent)">${idx + 1} / ${DECK.slides.length}</strong></div>`;
+
+      document.getElementById('dots').innerHTML = DECK.slides.map((_, i) =>
+        `<button class="dot ${i===idx?'active':''}" aria-label="Slide ${i+1}" onclick="go(${i})"></button>`
+      ).join('');
+      document.getElementById('prevBtn').disabled = idx === 0;
+      document.getElementById('nextBtn').disabled = idx === DECK.slides.length - 1;
+    }
+
+    function go(i) { idx = Math.max(0, Math.min(DECK.slides.length - 1, i)); render(); }
+    document.getElementById('prevBtn').onclick = () => go(idx - 1);
+    document.getElementById('nextBtn').onclick = () => go(idx + 1);
+    document.getElementById('fsBtn').onclick = () => {
+      const el = document.getElementById('stage');
+      if (document.fullscreenElement) document.exitFullscreen();
+      else el.requestFullscreen?.();
+    };
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') go(idx + 1);
+      if (e.key === 'ArrowLeft') go(idx - 1);
+    });
+    let tx = 0;
+    const st = document.getElementById('stage');
+    st.addEventListener('touchstart', (e) => { tx = e.changedTouches[0].screenX; }, {passive:true});
+    st.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - tx;
+      if (dx < -45) go(idx + 1);
+      if (dx > 45) go(idx - 1);
+    }, {passive:true});
+    render();
+  </script>
+</body>
+</html>
