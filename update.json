@@ -1,0 +1,8 @@
+{
+  "latestVersion": "1.0.0",
+  "latestBuild": 1,
+  "downloadUrl": "https://touatsliman.github.io/tradeslip-site/#plans",
+  "releaseNotes": "Initial release of TradeSlip with integer-cent math, offline PDFs, JSON backup/restore, and Ed25519 license keys.",
+  "forceUpdate": false,
+  "publishedAt": "2026-12-29"
+}
